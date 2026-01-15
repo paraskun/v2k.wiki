@@ -8,9 +8,9 @@ system adopts a strict Segregated Control and Data Plane architecture.
 - The Data Plane (Execution): Responsible for the actual processing of 20K+ events/sec. It operates
   independently of the Control Plane once initialized.
 
-This separation ensures that heavy computational loads or network congestion in the Data Plane do
-not render the Management UI unresponsive, and conversely, a UI crash does not stop the physics
-experiments.
+This architectural separation fortifies system resilience, ensuring that significant computational
+loads or network congestion in the Data Plane do not degrade the Management UI's responsiveness,
+while conversely guaranteeing that a UI failure will not interrupt physics experiments.
 
 ## System Decomposition (C4 Container View)
 
