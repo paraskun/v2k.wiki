@@ -1,10 +1,10 @@
-# Project Context (Authoritative)
+# Context (Authoritative)
 
-> **Purpose of this file**: this document is the single source of truth. It defines _what the system
-> is_, _why it exists_, _what constraints apply_, and _which decisions are already made_.
+> Purpose of this file: this document is the single source of truth. It defines what the system is,
+> why it exists, what constraints apply, and which decisions are already made.
 >
-> **Usage rule**: anyone must treat this file as authoritative. If something is not stated here, it
-> is **unknown**, not assumed.
+> Usage rule: anyone must treat this file as authoritative. If something is not stated here, it is
+> **unknown**, not assumed.
 
 ---
 
@@ -12,19 +12,20 @@
 
 ### 1.1 Summary
 
-An internal system for definition, development, configuration, trigger and monitor heterogeneous
-services developed for VEPP-2000 collider in an on-premise environment.
+An internal system for definition, configuration, trigger and monitor heterogeneous services
+developed for VEPP-2000 collider in an on-premise environment.
 
 ### 1.2 Primary Goals
 
-- To provide a unified way of service definition, configuration, trigger and monitor
-- To create simple yet robust infrastructure
-- To provide environment for service development
+- To provide a unified way of service definition, configuration, trigger and monitor.
+- To create simple yet robust processing infrastructure.
+- To provide environment for service development.
+- To develop internal practices for development and documentation.
 
 ### 1.3 Non‑Goals
 
-- To invent computation system
-- To invent orchestration system
+- To invent computation system.
+- To invent orchestration system.
 
 ---
 
@@ -33,14 +34,14 @@ services developed for VEPP-2000 collider in an on-premise environment.
 ### 2.1 Primary Users
 
 The system is operated by VEPP-2000 collider operator. There is no technical background assumed.
-There is, indeed, a requirement of knowledge of controlled services and their interfaces.
+There is, indeed, a requirement of knowledge of controlled services: their inputs and outputs.
 
 ### 2.2 Secondary Users
 
-- **Maintainer**. The system is intended to be maintained by small infrastructure team of 1-2
-  engineers with the knowledge of underlying subsystems and their interconnections.
-- **Service Developer**. The service developer is expected to understand domain and target provider
-  interfaces and capabilities.
+- Maintainer. The system is intended to be maintained by small infrastructure team of 1-2 engineers
+  with the knowledge of build system, underlying subsystems and their interconnections.
+- Service Developer. The service developer is expected to understand build system, domain and
+  specific service provider interface and capabilities.
 
 ### 2.3 Documentation Audience
 
@@ -56,10 +57,8 @@ These constraints must be assumed **always true**.
 
 - The system is deployed in on-premise only mode: no managed cloud environments available except
   VCS.
-- There is no "heavy" technologies available. Mostly, it is technologies with high operational load
-  (e.g. Kubernetes, Apache Spark). Definition of "heavy" may evolve with time.
-- The system is assumed to run on single machine and be able to scale in the cluster environment.
-- The system is intended to run on Linux powered machines with minimum of 1 TB hard drive available.
+- Legal restrictions and resources unavailability must be considered.
+- The processing subsystems are assumed to run in the cluster environment.
 
 ### 3.2 Organizational Constraints
 
@@ -70,9 +69,9 @@ These constraints must be assumed **always true**.
 ### 3.3 Performance & Reliability Constraints
 
 - Minimal expected overall event throughput is 20K events per second.
-- Given expected load and average event size, minimal expected disk usage is 1 TB.
+- Hot storage for week.
 - Each service (and physical experiment respectively) defines its own latency requirements. Current
-  operations require events delay to be under 1 second.
+  operations (mostly) require events delay to be under 1 second.
 - Management subsystem outage must not cause cascade service crash.
 
 ---
@@ -81,25 +80,19 @@ These constraints must be assumed **always true**.
 
 ### 4.1 What the System Owns
 
-- Abstraction layer for configuration storage, layout and update
-
-In order to avoid building orchestration system, service management subsystem does not hold any
-state and does not directly interact with execution environment. The sole role is to communicate
-with the limited number of service providers and request information about current service status as
-needed. Service deployment should be implemented as trigger to service provider, no more.
-
-The management system is exposing a single API. Service configuration, trigger and monitor are
-performed by operator using Web UI.
+- Service definition, configuration and deployment artifacts
 
 ### 4.2 What the System Depends On
 
+This subsystems are controlled by the system but do not belongs to it.
+
+- Storage provider
 - Service providers
-- Event streaming platform
+- Communication environment (event streaming platform)
 - Visualization platform
 
 ### 4.3 Explicit Out‑of‑Scope Areas
 
-- Database design and management
 - Long-term data storage
 - Data ingestion from external systems
 
@@ -107,122 +100,119 @@ performed by operator using Web UI.
 
 ## 5. Architecture Overview (Stable, High‑Level)
 
-The system consists of real-time compute infrastructure and operational interfaces required to
-configure, execute and monitor internal services.
+The system is composed of a compute infrastructure and a set of operational interfaces. Together,
+these elements provide a cohesive environment to define, configure, execute, and monitor internal
+services. The architecture is designed to be flexible, supporting different execution environments
+and operational scenarios.
 
-The system supports multiple service providers. Service provider is a specific execution environment
-with interfaces to run and monitor services, for example it can be Flink, Docker or even plain
-scripts. Service Manager supports limited set of providers.
+### 5.1. System Diagram
 
-### 5.1 Logical Components
+```mermaid
+graph TD
+    subgraph Management
+        A[Management Platform]
+    end
 
-- Processing infrastructure. Provides programming interface and hosts service execution.
-- Event streaming platform. Establishes communication between services and external systems.
-- Controller. Controls configuration storage and service state.
-- Management environment. Provides UI for service configuration, deployment and monitoring.
+    subgraph Core
+        B[Service Manager]
+        D[Storage Provider]
+        C[Event Streaming Platform]
+    end
 
-### 5.2 Data Flow Summary
+    subgraph Execution Environment
+        E[Service Provider 1: Flink]
+        F[Service Provider 2: Docker]
+        G[Service Provider 3: Scripts]
+    end
 
-Service definitions are registered within controller. Configuration and state enters controller
-through management environment and triggers processing infrastructure update. Service I/O goes
-through event streaming platform.
+    A -- Manages --> B
+    B -- Redirect to --> E
+    B -- Redirect to --> F
+    B -- Redirect to --> G
+    B -- Uses --> D
+    E -- Communicates via --> C
+    F -- Communicates via --> C
+    G -- Communicates via --> C
+```
 
-Visualization performed directly from event streaming platform. While visualization platform can be
-accessed directly, particular visualizations for specific services are embedded in management
-platform in order to feed operator with hot information about current service activity.
+### 5.2. Logical Components
+
+The system is logically divided into the following key components:
+
+- **Execution Environment**: This component provides the necessary programming interfaces and
+  resources for services to run. It hosts the execution of the services themselves.
+
+- **Event Streaming Platform**: This platform acts as the central communication bus for the entire
+  system. It enables seamless data exchange between services, as well as between services and
+  external systems, ensuring a decoupled and scalable architecture.
+
+- **Service Manager**: This is the control plane of the system. It is responsible to act on the
+  service state, which includes storing their configurations and abstracting the underlying
+  execution environments through a common interface. It communicates with different **Service
+  Providers** to carry out its tasks.
+
+- **Management Platform**: This component provides a user-friendly graphical interface (UI) for
+  operators. It allows them to configure services, trigger their execution, and monitor their status
+  in real-time, simplifying the overall management of the system.
+
+### 5.3. Service Providers
+
+A **Service Provider** represents a specific execution environment where a service can run. The
+Service Manager interacts with these providers to start, stop, and monitor services. This approach
+allows the system to support a variety of technologies and execution models. Examples of supported
+service providers include:
+
+- **Apache Flink**: For stateful stream processing.
+- **Docker**: For containerized service execution.
+- **Plain Scripts**: For simple, lightweight services.
+
+### 5.4. Operational Modes
+
+The compute infrastructure is designed to operate in two distinct modes, providing flexibility for
+both real-time processing and historical data analysis:
+
+- **Real-Time Mode**: In this mode, services process new, incoming data as it is generated, enabling
+  immediate response and analysis.
+
+- **Experiment Replay Mode**: This mode allows services to process data from the hot storage. This
+  is useful for testing, debugging, and re-running experiments on historical data.
+
+A unified development environment ensures that services can be switched between these modes through
+simple configuration changes, without requiring any code modifications.
 
 ---
 
-## 7. Interfaces & Integration Contracts
+## 6. Open Questions
 
-### Interface: Service Manager Control Panel
+- Management Platform
 
-- Participants
-  - Operator <-> Configuration
-  - Operator <-> Service State
-- Purpose: allows non-tech users to operate the system.
+---
 
-### Interface: Service Manager Interface
-
-- Participants
-  - Control Panel <-> Service Manager
-- Purpose: establishes communication between operator UI and service manager.
-
-### Interface: Configuration Storage Interface
-
-- Participants
-  - Service Manager <-> Configuration Storage
-  - Service <-> Configuration Storage
-- Purpose: grants service manager and services access to configuration storage system.
-
-### Interface: Service Provider Programming Interface
-
-- Participants
-  - Service <-> Service Provider
-- Purpose: provides capabilities to implement domain-specific algorithms.
-
-### Interface: Service Provider Deployment Interface
-
-- Participants
-  - Service Manager <-> Service Provider
-- Purpose: defines contract to deploy and monitor services.
-
-### Interface: Event Streaming Platform
-
-- Participants
-  - Service <-> Service
-  - External System <-> Service
-- Purpose: bidirectional service communication and external system integration.
-
-## 8. Key Design Decisions (Summary)
+## 7. Key Design Decisions (Summary)
 
 > This section summarizes decisions.
 
-| ID   | Decision                                      | Status     |
-| ---- | --------------------------------------------- | ---------- |
-| D‑01 | Single API entry point for service management | Validation |
-| D‑02 | Web-based UI for non-technical operators      | Validation |
-| D‑03 | Decoupled management and execution            | Validation |
+| ID   | Decision                                  | Status   |
+| ---- | ----------------------------------------- | -------- |
+| D-01 | Storage provider -> Linux Filesystem      | Accepted |
+| D-02 | Communication environment -> Apache Kafka | Accepted |
+| D-03 | Build system -> Gradle                    | Accepted |
+| D-04 | Source structure -> Monorepo              | Accepted |
 
 ---
 
-## 9. Open Questions & Known Gaps
+## 8. Risks & Trade‑offs
 
-Questions not yet decided. These must **not** be silently resolved or assumed.
+### 8.1 Known Technical Risks
 
-1. ...
-2. ...
-
----
-
-## 10. Risks & Trade‑offs
-
-### 10.1 Known Technical Risks
-
-- ...
-- ...
-
-### 10.2 Accepted Trade‑offs
+### 8.2 Accepted Trade‑offs
 
 Decisions where drawbacks are explicitly accepted.
 
 ---
 
-## 11. Documentation Map
+## 9. Documentation Map
 
 Authoritative location for deeper details: wiki.
 
 ---
-
-## 12. Update Rules
-
-- This file **must be updated** when:
-
-  - A design decision is accepted
-  - A constraint changes
-  - A component boundary changes
-
-- This file **must not** contain:
-
-  - Low‑level implementation details
-  - Temporary experiments
