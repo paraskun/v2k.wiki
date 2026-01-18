@@ -67,28 +67,34 @@ following table summarizes the documentation structure:
 
 ## 3. Operating Constraints (Hard Requirements)
 
-These constraints must be assumed **always true**.
+These constraints are fundamental and must be strictly adhered to throughout the project lifecycle.
 
-### 3.1 Technical Constraints
+### 3.1. Technical Constraints
 
-- The system is deployed in on-premise only mode: no managed cloud environments available except
-  VCS.
-- Legal restrictions and resources unavailability must be considered.
-- The processing subsystems are assumed to run in the cluster environment.
+- **Deployment Environment:** The system is restricted to on-premise deployment. Managed cloud
+  environments are prohibited, with the sole exception of version control systems.
+- **Scalability:** While designed to run on a cluster, the system cannot assume the availability of
+  a high-power compute cluster.
+- **Software Licensing:** All components must use software available under a public license.
+- **Resource Unavailability:** The system must be designed to accommodate the unavailability of
+  specific public resources.
 
-### 3.2 Organizational Constraints
+### 3.2. Organizational Constraints
 
-- Organization is operationally mature with the bias towards desktop self-service practices which is
-  considered as unreliable. Technical training is not practiced. Soft transition required.
-- Staff consists almost solely of non-technical employees.
+- **Maintenance:** The system architecture must allow for maintenance by a small team of one to two
+  engineers.
+- **User Profile:** The target operators are non-technical staff. The system should facilitate a
+  gradual transition from existing self-service workflows, which are considered unreliable.
 
-### 3.3 Performance & Reliability Constraints
+### 3.3. Performance & Reliability
 
-- Minimal expected overall event throughput is 20K events per second.
-- Hot storage for week.
-- Each service (and physical experiment respectively) defines its own latency requirements. Current
-  operations (mostly) require events delay to be under 1 second.
-- Management subsystem outage must not cause cascade service crash.
+- **Throughput:** The system must support a minimum overall event throughput of 20,000 events per
+  second.
+- **Data Retention:** Hot storage must retain data for a minimum of one week.
+- **Latency:** Service-level latency requirements are defined individually, but a general
+  operational requirement is an event processing delay of under one second.
+- **Fault Tolerance:** An outage of the management subsystem must not cause a cascading failure of
+  operational services.
 
 ---
 

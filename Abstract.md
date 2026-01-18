@@ -10,16 +10,15 @@ background in software engineering or DevOps. Furthermore, the infrastructure is
 on-premise, with limited hardware resources and a minimal maintenance team (1-2 engineers).
 
 **The Problem**: Existing industrial orchestration solutions (e.g., Kubernetes, Apache Spark) are
-classified as "heavy" technologies. They introduce operational complexity and resource overhead
-that exceed the constraints of the VEPP-2000 infrastructure team. A lightweight, domain-specific
-solution is required to bridge the gap between high-performance requirements and low-maintenance
-resources.
+classified as "heavy" technologies. They introduce operational complexity and resource overhead that
+exceed the constraints of the VEPP-2000 infrastructure team. A lightweight, domain-specific solution
+is required to bridge the gap between high-performance requirements and low-maintenance resources.
 
 ## Project Goal
 
 The objective of this work is to design and implement an Internal Operations Platform. This system
-provides a unified interface for the definition, development, configuration, triggering, and
-monitoring of services.
+provides a unified interface for the definition, configuration, triggering, and monitoring of
+services.
 
 Key design goals include:
 
@@ -51,14 +50,13 @@ The platform is designed for immediate deployment in the VEPP-2000 production en
   monitor experiments without direct CLI access.
 - **For Developers**: It standardizes the development environment, providing clear contracts for
   service I/O and configuration.
-- **Performance**: The system handles the real-time constraints of physical experiments
-  (events processed in <1s).
+- **Performance**: The system handles the real-time constraints of physical experiments (events
+  processed in <1s).
 
 ## Scope & Boundaries
 
 This project focuses on the management and operational layer.
 
-- **In Scope**: Configuration storage, service triggering, state monitoring, and the
-  visualization interface.
-- **Out of Scope**: Database engine design, long-term cold storage, and deep orchestration
-  logic (scheduling algorithms).
+- **In Scope**: Configuration storage, service triggering, state monitoring, and the visualization
+  interface.
+- **Out of Scope**: Long-term cold storage and deep orchestration logic (scheduling algorithms).
