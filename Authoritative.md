@@ -43,9 +43,25 @@ There is, indeed, a requirement of knowledge of controlled services: their input
 - Service Developer. The service developer is expected to understand build system, domain and
   specific service provider interface and capabilities.
 
-### 2.3 Documentation Audience
+### 2.3 Documentation Purpose & Audience
 
-**Wiki Pages** as well as **Service Docs** has target audience specification for each section.
+The documentation is designed to facilitate rapid onboarding and to serve the distinct needs of its
+primary audiences: **Operators**, **Maintainers**, and **Service Developers**. To achieve this, it
+is organized into two main categories:
+
+- **Platform Documentation (Wiki):** Centralized knowledge base covering the platform's
+  architecture, operational guides, and development practices. Found in the `/v2k.wiki/` directory.
+- **Service-Specific Documentation (Service Docs):** Decentralized documentation, co-located with
+  each service, detailing its functionality, configuration, and APIs.
+
+Each document specifies its target audience to ensure content is accessible to the right user. The
+following table summarizes the documentation structure:
+
+| Documentation       | Primary Audience          | Content Focus                                        | Location         |
+| ------------------- | ------------------------- | ---------------------------------------------------- | ---------------- |
+| **Platform Wiki**   | Maintainers, Service Devs | Architecture, Engineering Handbook, Core Concepts    | `v2k.wiki/`      |
+| **Operator Manual** | Operators                 | User Guides, Operational Procedures, Monitoring      | `v2k.wiki/`      |
+| **Service Docs**    | Service Devs, Operators   | API Reference, Configuration, Implementation Details | `<service-dir>/` |
 
 ---
 
