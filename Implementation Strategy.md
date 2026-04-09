@@ -1,3 +1,0 @@
-## Technology Selection
-
-## Interface Specification
