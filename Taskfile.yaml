@@ -1,0 +1,12 @@
+version: "3"
+
+includes:
+  tex:
+    taskfile: ./tex/Taskfile.yaml
+    dir: ./tex
+
+tasks:
+  build:
+    cmds:
+      - mkdocs build
+    cwd: ..
