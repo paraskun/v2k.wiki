@@ -30,6 +30,12 @@
 
 \RequirePackage{hyperref}
 \RequirePackage{indentfirst}
+\RequirePackage{pdfpages}
+\RequirePackage{lastpage}
+
+\RequirePackage{totcount}
+\regtotcounter{chapter}
+\regtotcounter{figure}
 
 \renewcommand\raggedsection{\centering}
 
@@ -79,7 +85,7 @@
 ]{subsubsection}
 
 \setcounter{secnumdepth}{3}
-\setcounter{tocdepth}{2}
+\setcounter{tocdepth}{1}
 
 \counterwithout{figure}{chapter}
 \counterwithout{figure}{section}
